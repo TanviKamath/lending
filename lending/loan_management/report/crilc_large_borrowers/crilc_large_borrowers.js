@@ -16,7 +16,8 @@ frappe.query_reports["CRILC Large Borrowers"] = {
 			label: __("As on Date"),
 			fieldtype: "Date",
 			reqd: 1,
-			default: frappe.datetime.month_end(frappe.datetime.add_months(frappe.datetime.get_today(), -1)),
+			// The last day of last month; month_end() takes no date, so it cannot be shifted back
+			default: frappe.datetime.add_days(frappe.datetime.month_start(), -1),
 		},
 	],
 };
