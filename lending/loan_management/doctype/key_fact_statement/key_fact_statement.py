@@ -285,6 +285,16 @@ def add_working_days(start_date, days, company):
 def make_key_fact_statement(loan_application: str):
 	frappe.has_permission("Key Fact Statement", "create", throw=True)
 	frappe.has_permission("Loan Application", "read", loan_application, throw=True)
+	# One statement per application: open the draft or issued one rather than add another
+	existing = frappe.db.get_value(
+		"Key Fact Statement",
+		{"loan_application": loan_application, "docstatus": ("<", 2)},
+		"name",
+		order_by="creation desc",
+	)
+	if existing:
+		return existing
+
 	kfs = frappe.new_doc("Key Fact Statement")
 	kfs.loan_application = loan_application
 	kfs.posting_date = nowdate()

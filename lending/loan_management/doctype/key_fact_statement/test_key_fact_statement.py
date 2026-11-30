@@ -133,8 +133,12 @@ class TestKeyFactStatement(LendingTestSuite):
 		acknowledge(kfs.name, nowdate(), "E-Sign", proof.file_url)
 		self.assertEqual(frappe.db.get_value("Key Fact Statement", kfs.name, "status"), "Acknowledged")
 
-		# One statement in force per application
-		second = frappe.get_doc("Key Fact Statement", make_key_fact_statement(application))
+		# One statement in force per application: Create opens it, and a second one cannot be issued
+		self.assertEqual(make_key_fact_statement(application), kfs.name)
+		second = frappe.new_doc("Key Fact Statement")
+		second.loan_application = application
+		second.posting_date = nowdate()
+		second.insert()
 		with self.assertRaisesRegex(frappe.ValidationError, "already issued"):
 			second.submit()
 
