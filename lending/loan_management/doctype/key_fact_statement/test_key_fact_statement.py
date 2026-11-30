@@ -280,6 +280,10 @@ class TestKeyFactStatement(LendingTestSuite):
 		with self.assertRaisesRegex(frappe.ValidationError, "consent as a file"):
 			consent.insert()
 		consent.consent_proof = self.upload_proof()
+		frappe.db.set_value("Loan", loan.name, "status", "Closed")
+		with self.assertRaisesRegex(frappe.ValidationError, "running loan"):
+			consent.insert()
+		frappe.db.set_value("Loan", loan.name, "status", loan.status)
 		consent.insert()
 		consent.submit()
 

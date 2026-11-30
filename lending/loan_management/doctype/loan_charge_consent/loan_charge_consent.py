@@ -30,6 +30,13 @@ class LoanChargeConsent(Document):
 	# end: auto-generated types
 
 	def validate(self):
+		loan = frappe.db.get_value("Loan", self.loan, ["docstatus", "status"], as_dict=True) or {}
+		if loan.get("docstatus") == 2 or loan.get("status") in ("Closed", "Settled"):
+			frappe.throw(
+				_("Loan {0} is cancelled, closed or settled. A charge consent is for a running loan.").format(
+					frappe.bold(self.loan)
+				)
+			)
 		if flt(self.maximum_amount) <= 0:
 			frappe.throw(_("Enter the most the borrower agreed to pay"))
 		if getdate(self.consented_on) > getdate(nowdate()):
