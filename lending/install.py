@@ -193,6 +193,29 @@ LOAN_CUSTOM_FIELDS = {
 			"options": "Loan IRAC Provisioning Configuration",
 			"insert_after": "loan_classification_ranges",
 		},
+		{
+			"fieldname": "crilc_section",
+			"label": "CRILC",
+			"fieldtype": "Section Break",
+			"insert_after": "irac_provisioning_configuration",
+		},
+		{
+			"fieldname": "report_crilc",
+			"label": "Report to CRILC",
+			"fieldtype": "Check",
+			"default": "0",
+			"description": "RBI's Central Repository of Information on Large Credits: NBFCs in the Middle and Upper Layer, and some Base Layer NBFCs of 500 crore or more, report borrowers with large exposure",
+			"insert_after": "crilc_section",
+		},
+		{
+			"fieldname": "crilc_exposure_threshold",
+			"label": "CRILC Exposure Threshold",
+			"fieldtype": "Currency",
+			"default": "50000000",
+			"depends_on": "report_crilc",
+			"description": "A borrower whose total exposure reaches this is reported. RBI sets 5 crore.",
+			"insert_after": "report_crilc",
+		},
 	],
 	"Customer": [
 		{
