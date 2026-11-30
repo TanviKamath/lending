@@ -19,6 +19,7 @@ class CreditInformationAccount(Document):
 		amount_overdue: DF.Currency
 		asset_classification: DF.Data | None
 		borrower_name: DF.Data | None
+		bureau_rejection: DF.SmallText | None
 		city: DF.Data | None
 		ckyc_number: DF.Data | None
 		collateral_type: DF.Data | None
@@ -43,13 +44,15 @@ class CreditInformationAccount(Document):
 		parenttype: DF.Data
 		payment_frequency: DF.Data | None
 		pincode: DF.Data | None
+		problems: DF.SmallText | None
 		rate_of_interest: DF.Percent
-		reason: DF.Literal["Active", "New", "Overdue", "Changed", "Closed"]
+		reason: DF.Literal["Active", "New", "Overdue", "Changed", "Closed", "Resent"]
 		record_format: DF.Literal["Consumer", "Commercial"]
 		repayment_tenure: DF.Int
 		sanctioned_amount: DF.Currency
 		settlement_amount: DF.Currency
 		state: DF.Data | None
+		warnings: DF.SmallText | None
 		written_off_amount: DF.Currency
 	# end: auto-generated types
 

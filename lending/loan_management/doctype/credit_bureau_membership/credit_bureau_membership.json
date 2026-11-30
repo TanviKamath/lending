@@ -11,7 +11,11 @@
   "enabled",
   "column_break_1",
   "member_id",
-  "member_short_name"
+  "member_short_name",
+  "file_header_section",
+  "reporting_user_id",
+  "column_break_2",
+  "reporting_password"
  ],
  "fields": [
   {
@@ -44,10 +48,10 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "The member ID the bureau assigned, as it goes in the file header",
+   "description": "The 10-character reporting member code the bureau assigned; it goes on every account",
    "fieldname": "member_id",
    "fieldtype": "Data",
-   "label": "Member ID",
+   "label": "Member Code",
    "reqd": 1
   },
   {
@@ -57,6 +61,28 @@
    "label": "Member Short Name",
    "length": 16,
    "reqd": 1
+  },
+  {
+   "description": "The bureau's file header carries these. They are needed to generate a file.",
+   "fieldname": "file_header_section",
+   "fieldtype": "Section Break",
+   "label": "File Header"
+  },
+  {
+   "fieldname": "reporting_user_id",
+   "fieldtype": "Data",
+   "label": "Reporting User ID",
+   "length": 30
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reporting_password",
+   "fieldtype": "Password",
+   "label": "Reporting Password",
+   "length": 30
   }
  ],
  "links": [
@@ -65,7 +91,7 @@
    "link_fieldname": "credit_bureau_membership"
   }
  ],
- "modified": "2026-12-01 16:00:00.000000",
+ "modified": "2026-12-01 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Loan Management",
  "name": "Credit Bureau Membership",

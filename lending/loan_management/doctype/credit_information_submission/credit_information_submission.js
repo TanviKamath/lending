@@ -7,6 +7,11 @@ frappe.ui.form.on("Credit Information Submission", {
 	},
 
 	refresh(frm) {
+		if (frm.doc.docstatus < 2 && !frm.is_new() && frm.doc.accounts?.length) {
+			frm.add_custom_button(__("Generate File"), () =>
+				frm.call({ doc: frm.doc, method: "make_file", freeze: true }).then(() => frm.reload_doc())
+			);
+		}
 		if (frm.doc.docstatus === 0 && !frm.is_new()) {
 			frm.add_custom_button(__("Get Accounts"), () =>
 				frm

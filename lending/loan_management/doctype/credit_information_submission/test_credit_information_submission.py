@@ -52,6 +52,8 @@ class TestCreditInformationSubmission(LendingTestSuite):
 				"credit_bureau": "TransUnion CIBIL",
 				"member_id": "NB00000001",
 				"member_short_name": "TESTFIN",
+				"reporting_user_id": "NB00000001USR",
+				"reporting_password": "secret",
 			}
 		).insert()
 
@@ -134,7 +136,12 @@ class TestCreditInformationSubmission(LendingTestSuite):
 	def test_an_incremental_cycle_sends_only_new_overdue_changed_and_closed_accounts(self):
 		overdue = self.make_overdue_loan()
 		current = self.make_loan("2024-04-01", "2024-05-05")
-		full = self.submission("2024-04-30")
+		# The current loan must reach the bureau once, so its borrower's details are complete
+		full = self.submission("2024-04-30", submit=False)
+		self.complete_borrower(self.rows(full)[current])
+		full.save()
+		with patch("frappe.sendmail"):
+			full.submit()
 		self.assertEqual(set(self.rows(full)) & {overdue, current}, {overdue, current})
 
 		# Nothing changed on the current loan; a third loan opens; the current one then closes
@@ -153,6 +160,81 @@ class TestCreditInformationSubmission(LendingTestSuite):
 
 		# A closed account is reported once
 		self.assertNotIn(current, self.rows(self.submission("2024-05-23")))
+
+	def complete_borrower(self, row):
+		# What a lead and an address would give; this borrower has neither
+		row.update(
+			{
+				"borrower_name": "Haren Patel",
+				"date_of_birth": "1985-08-15",
+				"gender": "Male",
+				"pan": "ABCPD1234E",
+				"address_line": "Flat 4, MG Road",
+				"city": "Pune",
+				"state": "Maharashtra",
+				"pincode": "411001",
+			}
+		)
+
+	def test_the_file_holds_only_the_accounts_the_bureau_would_accept(self):
+		overdue = self.make_overdue_loan()
+		current = self.make_loan("2024-04-01", "2024-05-05")
+		doc = self.submission("2024-04-30", submit=False)
+
+		# The balance is the principal outstanding; overdue interest is only in the overdue amount
+		outstanding = sum(
+			flt(row["pending_principal_amount"])
+			for row in cis.get_outstanding_rows({"company": "_Test Company", "as_on_date": "2024-04-30", "loans": [overdue]})
+		)
+		self.assertEqual(flt(self.rows(doc)[overdue].current_balance), flt(outstanding))
+
+		# Neither borrower has a date of birth or an address yet
+		self.assertIn("Date of Birth is missing", self.rows(doc)[overdue].problems)
+		self.assertEqual(doc.rows_with_problems, doc.total_accounts)
+
+		# Staff complete the overdue borrower's details on the snapshot
+		self.complete_borrower(self.rows(doc)[overdue])
+		doc.save()
+		self.assertFalse(self.rows(doc)[overdue].problems)
+		self.assertEqual(doc.rows_with_problems, doc.total_accounts - 1)
+
+		file_url = doc.make_file()
+		file = frappe.get_doc("File", {"file_url": file_url})
+		content = file.get_content()
+		content = content.decode() if isinstance(content, bytes) else content
+		self.assertTrue(file.is_private)
+		self.assertTrue(file.file_name.startswith("NB00000001-"))
+		self.assertTrue(content.startswith("TUDF12NB00000001USR"))
+		self.assertIn(f"03{len(overdue):02d}{overdue}", content)
+		self.assertNotIn(current, content)
+		self.assertEqual(frappe.db.get_value(doc.doctype, doc.name, "rows_in_file"), 1)
+
+		# Regenerating replaces the file, so only one copy of the password stays
+		doc.reload()
+		doc.make_file()
+		self.assertEqual(
+			frappe.db.count("File", {"attached_to_doctype": doc.doctype, "attached_to_name": doc.name}), 1
+		)
+
+	def test_an_account_left_out_or_rejected_is_sent_again(self):
+		overdue = self.make_overdue_loan()
+		current = self.make_loan("2024-04-01", "2024-05-05")
+		full = self.submission("2024-04-30", submit=False)
+		self.complete_borrower(self.rows(full)[current])
+		full.save()
+		with patch("frappe.sendmail"):
+			full.submit()
+
+		# The bureau rejected the current loan's record after the upload
+		full.reload()
+		self.rows(full)[current].bureau_rejection = "Account number shorter than the minimum"
+		full.save()
+		self.assertEqual(frappe.db.get_value(full.doctype, full.name, "status"), "Submitted")
+
+		# Unchanged, it would be left out of the next cycle; rejected, it is sent again
+		rows = self.rows(self.submission("2024-05-09", submit=False))
+		self.assertEqual(rows[current].reason, "Resent")
+		self.assertEqual(rows[overdue].reason, "Overdue")
 
 	def test_the_daily_job_drafts_each_cycle_once(self):
 		self.make_overdue_loan()

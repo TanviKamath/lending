@@ -21,6 +21,12 @@
   "overdue_accounts",
   "column_break_2",
   "closed_accounts",
+  "rows_with_problems",
+  "file_section",
+  "file",
+  "file_generated_on",
+  "column_break_3",
+  "rows_in_file",
   "amended_from"
  ],
  "fields": [
@@ -127,6 +133,44 @@
    "read_only": 1
   },
   {
+   "description": "Accounts the bureau would reject; they are left out of the file until fixed",
+   "fieldname": "rows_with_problems",
+   "fieldtype": "Int",
+   "label": "Accounts with Problems",
+   "read_only": 1
+  },
+  {
+   "fieldname": "file_section",
+   "fieldtype": "Section Break",
+   "label": "Bureau File"
+  },
+  {
+   "description": "Private: the bureau's format puts the reporting password in the file header",
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "label": "File",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "file_generated_on",
+   "fieldtype": "Datetime",
+   "label": "Generated On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rows_in_file",
+   "fieldtype": "Int",
+   "label": "Accounts in File",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "amended_from",
    "fieldtype": "Link",
    "label": "Amended From",
@@ -138,7 +182,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-01 16:00:00.000000",
+ "modified": "2026-12-01 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Loan Management",
  "name": "Credit Information Submission",

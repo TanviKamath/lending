@@ -15,9 +15,11 @@ from frappe.utils import (
 	get_first_day,
 	get_last_day,
 	getdate,
+	now_datetime,
 	nowdate,
 )
 
+from lending.loan_management.doctype.credit_information_submission import ucrf_consumer
 from lending.loan_management.report.loan_outstanding_report.loan_outstanding_report import (
 	get_data as get_outstanding_rows,
 )
@@ -84,8 +86,12 @@ class CreditInformationSubmission(Document):
 		credit_bureau: DF.Data | None
 		credit_bureau_membership: DF.Link
 		due_by: DF.Date | None
+		file: DF.Attach | None
+		file_generated_on: DF.Datetime | None
 		overdue_accounts: DF.Int
 		reference_date: DF.Date
+		rows_in_file: DF.Int
+		rows_with_problems: DF.Int
 		status: DF.Literal["Draft", "Submitted", "Cancelled"]
 		submission_type: DF.Literal["Full", "Incremental"]
 		total_accounts: DF.Int
@@ -120,10 +126,75 @@ class CreditInformationSubmission(Document):
 			)
 
 		self.due_by = get_due_by(self.reference_date, self.submission_type)
-		self.status = "Draft"
-		self.total_accounts = len(self.accounts)
-		self.overdue_accounts = len([row for row in self.accounts if cint(row.days_past_due) > 0])
-		self.closed_accounts = len([row for row in self.accounts if row.date_closed])
+		# After submit only the bureau's rejections are recorded; the snapshot stays as uploaded
+		if self.docstatus == 0:
+			self.status = "Draft"
+			self.check_rows()
+			self.total_accounts = len(self.accounts)
+			self.overdue_accounts = len([row for row in self.accounts if cint(row.days_past_due) > 0])
+			self.closed_accounts = len([row for row in self.accounts if row.date_closed])
+
+	def check_rows(self):
+		for row in self.accounts:
+			problems, warnings = ucrf_consumer.check_row(row, self.reference_date)
+			row.problems = "\n".join(problems) or None
+			row.warnings = "\n".join(warnings) or None
+		self.rows_with_problems = len([row for row in self.accounts if row.problems])
+
+	@frappe.whitelist()
+	def make_file(self):
+		self.check_permission("write")
+		if self.docstatus == 2:
+			frappe.throw(_("A cancelled submission has no file"))
+		membership = frappe.get_doc("Credit Bureau Membership", self.credit_bureau_membership)
+		password = membership.get_password("reporting_password", raise_exception=False)
+		if not membership.reporting_user_id or not password:
+			frappe.throw(
+				_("Set the Reporting User ID and Password on Credit Bureau Membership {0}").format(
+					frappe.bold(membership.name)
+				)
+			)
+
+		# A row the bureau would reject is left out rather than sent to fail
+		rows = [row for row in self.accounts if not row.problems]
+		content = ucrf_consumer.write_file(
+			frappe._dict(
+				user_id=membership.reporting_user_id,
+				password=password,
+				member_code=membership.member_id,
+				short_name=membership.member_short_name,
+			),
+			self.reference_date,
+			rows,
+		)
+		# Each file holds the reporting password, so a regenerated file replaces the last one
+		if self.file:
+			previous_url = self.file
+			self.db_set("file", None)
+			for previous in frappe.get_all(
+				"File",
+				filters={
+					"file_url": previous_url,
+					"attached_to_doctype": self.doctype,
+					"attached_to_name": self.name,
+				},
+				pluck="name",
+			):
+				frappe.delete_doc("File", previous, ignore_permissions=True)
+
+		created = now_datetime()
+		file = frappe.get_doc(
+			{
+				"doctype": "File",
+				"file_name": f"{membership.member_id}-{created.strftime('%d%m%Y')}-{created.strftime('%H%M%S')}.txt",
+				"content": content.encode("ascii", "replace"),
+				"is_private": 1,
+				"attached_to_doctype": self.doctype,
+				"attached_to_name": self.name,
+			}
+		).insert(ignore_permissions=True)
+		self.db_set({"file": file.file_url, "file_generated_on": created, "rows_in_file": len(rows)})
+		return file.file_url
 
 	def on_submit(self):
 		self.db_set("status", "Submitted")
@@ -237,7 +308,8 @@ def get_account_rows(company, reference_date, since):
 				"last_payment_amount": payment.get("amount"),
 				"date_closed": date_closed,
 				"sanctioned_amount": loan.loan_amount,
-				"current_balance": flt(amount.get("pending_principal_amount")) + flt(amount.get("interest_overdue")),
+				# UCRF: the balance of a loan is reported without interest; overdue interest is in Amount Overdue
+				"current_balance": flt(amount.get("pending_principal_amount")),
 				"amount_overdue": flt(amount.get("principal_overdue")) + flt(amount.get("interest_overdue")),
 				"days_past_due": dpd,
 				"asset_classification": get_asset_classification(
@@ -548,7 +620,13 @@ def keep_changed(rows, membership, reference_date):
 		frappe.qb.from_(account)
 		.inner_join(submission)
 		.on(submission.name == account.parent)
-		.select(account.loan, submission.reference_date, *[account[field] for field in CHANGE_FIELDS])
+		.select(
+			account.loan,
+			submission.reference_date,
+			account.problems,
+			account.bureau_rejection,
+			*[account[field] for field in CHANGE_FIELDS],
+		)
 		.where(account.parenttype == "Credit Information Submission")
 		.where(account.loan.isin([row["loan"] for row in rows]))
 		.where(submission.credit_bureau_membership == membership)
@@ -565,6 +643,9 @@ def keep_changed(rows, membership, reference_date):
 			row["reason"] = "Closed" if row["date_closed"] else "New"
 		elif row["date_closed"] or row["days_past_due"]:
 			pass
+		elif last.problems or last.bureau_rejection:
+			# Left out of the last file, or rejected by the bureau: it has not been reported yet
+			row["reason"] = "Resent"
 		elif any(normalise(row.get(field)) != normalise(last.get(field)) for field in CHANGE_FIELDS):
 			row["reason"] = "Changed"
 		else:
