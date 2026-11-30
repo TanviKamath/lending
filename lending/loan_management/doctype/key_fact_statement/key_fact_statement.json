@@ -26,6 +26,7 @@
   "repayment_frequency",
   "number_of_instalments",
   "instalment_amount",
+  "penalty_interest_rate",
   "charges_section",
   "charges",
   "amounts_section",
@@ -194,6 +195,13 @@
    "fieldname": "instalment_amount",
    "fieldtype": "Currency",
    "label": "Instalment Amount",
+   "read_only": 1
+  },
+  {
+   "description": "From the loan product. A contingent charge: listed in the statement, not in the APR. The loan cannot charge more.",
+   "fieldname": "penalty_interest_rate",
+   "fieldtype": "Percent",
+   "label": "Penal Interest Rate (% p.a.)",
    "read_only": 1
   },
   {
@@ -373,7 +381,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-01 10:00:00.000000",
+ "modified": "2026-12-01 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Loan Management",
  "name": "Key Fact Statement",

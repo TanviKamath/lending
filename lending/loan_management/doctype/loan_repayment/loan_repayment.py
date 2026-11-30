@@ -131,6 +131,12 @@ class LoanRepayment(LoanController):
 
 		self.validate_repayment_type()
 		self.validate_disbursement_link()
+		if self.get("prepayment_charges"):
+			from lending.loan_management.doctype.key_fact_statement.key_fact_statement import (
+				validate_prepayment_charges,
+			)
+
+			validate_prepayment_charges(self)
 
 		if self.loan_disbursement and self.repayment_type not in [
 			"Interest Waiver",

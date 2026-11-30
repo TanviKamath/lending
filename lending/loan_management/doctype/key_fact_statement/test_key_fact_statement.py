@@ -9,7 +9,9 @@ from lending.loan_management.doctype.key_fact_statement.key_fact_statement impor
 	add_working_days,
 	get_apr,
 	make_key_fact_statement,
+	validate_charge_in_kfs,
 )
+from lending.loan_management.doctype.loan.loan import make_loan_disbursement
 from lending.loan_management.doctype.loan_application.loan_application import create_loan
 from lending.tests.test_utils import create_charge_master, create_loan_product
 from lending.tests.utils import LendingTestSuite
@@ -97,7 +99,7 @@ class TestKeyFactStatement(LendingTestSuite):
 		# The stamp duty is taken at disbursal but is not a cost of credit; the bounce charge may never arise
 		self.assertEqual(flt(kfs.net_disbursed_amount), 19500)
 		self.assertEqual((charges["_Test KFS Stamp Duty"].in_apr, charges["_Test KFS Bounce Charge"].in_apr), (0, 0))
-		self.assertEqual(flt(charges["_Test KFS Bounce Charge"].amount), 0)
+		self.assertEqual(flt(charges["_Test KFS Bounce Charge"].amount), 500)
 		self.assertEqual(flt(kfs.total_recurring_charges), 240)
 		self.assertEqual(
 			flt(kfs.apr), get_apr(19600, [flt(row.instalment_amount) + 10 for row in kfs.schedule], 12)
@@ -172,6 +174,116 @@ class TestKeyFactStatement(LendingTestSuite):
 		loan = create_loan(application)
 		loan.insert()
 		self.assertEqual(loan.repayment_periods, 360)
+
+	def acknowledged_application(self):
+		application = self.make_application()
+		kfs = frappe.get_doc("Key Fact Statement", make_key_fact_statement(application))
+		kfs.submit()
+		acknowledge(kfs.name, nowdate(), "E-Sign")
+		return application, kfs.name
+
+	def upload_proof(self):
+		return (
+			frappe.get_doc(
+				{"doctype": "File", "file_name": "consent.txt", "content": b"I agree", "is_private": 1}
+			)
+			.insert()
+			.file_url
+		)
+
+	def test_the_loan_charges_and_penal_rate_stay_within_the_statement(self):
+		self.product.penalty_interest_rate = 24
+		self.product.save()
+		application, kfs = self.acknowledged_application()
+		self.assertEqual(flt(frappe.db.get_value("Key Fact Statement", kfs, "penalty_interest_rate")), 24)
+		printed = frappe.get_print("Key Fact Statement", kfs, print_format="Key Fact Statement")
+		self.assertIn("per annum on the overdue amount", printed)
+
+		def loan_with(charge=None, amount=0, penalty=None):
+			loan = create_loan(application)
+			if charge:
+				loan.append("loan_charges", {"charge": charge, "amount": amount})
+			if penalty is not None:
+				loan.penalty_charges_rate = penalty
+			return loan
+
+		with self.assertRaisesRegex(frappe.ValidationError, "more than the"):
+			loan_with("Processing Fee", 300).insert()
+		create_charge_master("_Test KFS Legal Fee")
+		with self.assertRaisesRegex(frappe.ValidationError, "is not in Key Fact Statement"):
+			loan_with("_Test KFS Legal Fee", 1000).insert()
+		with self.assertRaisesRegex(frappe.ValidationError, "Penal Interest Rate 24.0 → 30"):
+			loan_with(penalty=30).insert()
+
+		loan = loan_with("Processing Fee", 240)
+		loan.insert()
+		self.assertEqual(loan.loan_charges[0].amount, 240)
+
+	def test_a_charge_raised_later_needs_the_statement_or_consent(self):
+		self.add_charge(
+			self.product, "_Test KFS Bounce Charge", amount=500, charge_event="Contingent", kfs_description="₹500 a bounce"
+		)
+		self.product.save()
+		create_charge_master("_Test KFS Legal Fee")
+		application, kfs = self.acknowledged_application()
+		loan = create_loan(application)
+		loan.insert()
+
+		def raise_charge(charge, amount):
+			return frappe.get_doc(
+				{
+					"doctype": "Loan Demand",
+					"loan": loan.name,
+					"demand_date": nowdate(),
+					"demand_type": "Charges",
+					"demand_subtype": charge,
+					"demand_amount": amount,
+				}
+			).insert()
+
+		raise_charge("_Test KFS Bounce Charge", 500)
+		with self.assertRaisesRegex(frappe.ValidationError, "more than the"):
+			raise_charge("_Test KFS Bounce Charge", 600)
+		with self.assertRaisesRegex(frappe.ValidationError, "Record the borrower's consent"):
+			raise_charge("_Test KFS Legal Fee", 1000)
+
+		consent = frappe.get_doc(
+			{
+				"doctype": "Loan Charge Consent",
+				"loan": loan.name,
+				"charge": "_Test KFS Legal Fee",
+				"maximum_amount": 1000,
+				"consent_mode": "Signed in Person",
+				"consent_proof": "/files/never-uploaded.pdf",
+			}
+		)
+		with self.assertRaisesRegex(frappe.ValidationError, "consent as a file"):
+			consent.insert()
+		consent.consent_proof = self.upload_proof()
+		consent.insert()
+		consent.submit()
+
+		raise_charge("_Test KFS Legal Fee", 1000)
+		with self.assertRaisesRegex(frappe.ValidationError, "Record the borrower's consent"):
+			raise_charge("_Test KFS Legal Fee", 1200)
+
+		# A prepayment charge the statement does not state is refused even with the borrower's consent
+		with self.assertRaisesRegex(frappe.ValidationError, "prepayment charge"):
+			validate_charge_in_kfs(kfs, "_Test KFS Legal Fee", 1000, loan=loan.name, prepayment=True)
+
+	def test_charges_taken_at_disbursal_stay_within_the_statement(self):
+		application, _kfs = self.acknowledged_application()
+		loan = create_loan(application)
+		loan.insert()
+		loan.submit()
+
+		disbursement = make_loan_disbursement(loan.name, 20000, disbursement_date=nowdate())
+		disbursement.append("loan_disbursement_charges", {"charge": "Processing Fee", "amount": 500})
+		with self.assertRaisesRegex(frappe.ValidationError, "more than the"):
+			disbursement.insert()
+
+		disbursement.loan_disbursement_charges[0].amount = 240
+		disbursement.insert()
 
 	def test_a_product_without_the_requirement_needs_no_statement(self):
 		frappe.db.set_value("Loan Product", self.product.name, "requires_kfs", 0)

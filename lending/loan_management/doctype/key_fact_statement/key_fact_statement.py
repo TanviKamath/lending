@@ -65,6 +65,7 @@ class KeyFactStatement(Document):
 		may_transfer_loan: DF.Check
 		net_disbursed_amount: DF.Currency
 		number_of_instalments: DF.Int
+		penalty_interest_rate: DF.Percent
 		posting_date: DF.Date
 		rate_of_interest: DF.Percent
 		recovery_policy_url: DF.Data | None
@@ -126,6 +127,9 @@ class KeyFactStatement(Document):
 		self.repayment_method = application.repayment_method
 		self.repayment_frequency = application.repayment_frequency or "Monthly"
 		self.instalment_amount = application.repayment_amount
+		self.penalty_interest_rate = frappe.db.get_value(
+			"Loan Product", application.loan_product, "penalty_interest_rate"
+		)
 
 	def set_charges(self):
 		self.set("charges", [])
@@ -146,13 +150,12 @@ class KeyFactStatement(Document):
 			order_by="idx",
 		):
 			event = charge.charge_event or "Upfront"
-			amount = 0
-			if event != "Contingent":
-				amount = (
-					flt(self.loan_amount) * flt(charge.percentage) / 100
-					if charge.charge_based_on == "Percentage"
-					else flt(charge.amount)
-				)
+			# A contingent percentage applies to an amount not known yet (the outstanding at foreclosure),
+			# so only its rate is stated; a fixed contingent charge states its amount, outside the APR
+			if charge.charge_based_on == "Percentage":
+				amount = 0 if event == "Contingent" else flt(self.loan_amount) * flt(charge.percentage) / 100
+			else:
+				amount = flt(charge.amount)
 			self.append(
 				"charges",
 				{
@@ -348,7 +351,15 @@ def validate_loan_kfs(loan):
 	kfs = frappe.db.get_value(
 		"Key Fact Statement",
 		{"loan_application": loan.loan_application, "docstatus": 1},
-		["name", "status", "loan_amount", "rate_of_interest", "repayment_method", "repayment_frequency"],
+		[
+			"name",
+			"status",
+			"loan_amount",
+			"rate_of_interest",
+			"repayment_method",
+			"repayment_frequency",
+			"penalty_interest_rate",
+		],
 		as_dict=True,
 	)
 	if not kfs or kfs.status != "Acknowledged":
@@ -378,6 +389,10 @@ def validate_loan_kfs(loan):
 		)
 		if cint(loan.repayment_periods) != periods:
 			differences.append(_("Repayment Periods {0} → {1}").format(periods, loan.repayment_periods))
+	if flt(loan.penalty_charges_rate) > flt(kfs.penalty_interest_rate):
+		differences.append(
+			_("Penal Interest Rate {0} → {1}").format(kfs.penalty_interest_rate, loan.penalty_charges_rate)
+		)
 	if differences:
 		frappe.throw(
 			_("The loan differs from Key Fact Statement {0}: {1}. Issue a new statement for these terms.").format(
@@ -385,3 +400,128 @@ def validate_loan_kfs(loan):
 			),
 			title=_("Terms Differ from the Key Fact Statement"),
 		)
+
+	# A new loan cannot carry a consent yet, so its charges must all be in the statement
+	for row in loan.get("loan_charges"):
+		validate_charge_in_kfs(kfs.name, row.charge, row.amount)
+
+
+def get_loan_kfs(loan):
+	# The statement a loan was created on; None for a loan that needs none, or was migrated in, or
+	# was created before its product started to require one
+	details = frappe.db.get_value("Loan", loan, ["loan_product", "loan_application", "is_imported"], as_dict=True)
+	if (
+		not details
+		or cint(details.is_imported)
+		or not details.loan_application
+		or not frappe.get_cached_value("Loan Product", details.loan_product, "requires_kfs")
+	):
+		return None
+	return frappe.db.get_value(
+		"Key Fact Statement",
+		{"loan_application": details.loan_application, "docstatus": 1, "status": "Acknowledged"},
+		"name",
+	)
+
+
+def validate_charge_in_kfs(kfs, charge, amount, loan=None, on_date=None, prepayment=False):
+	# RBI (Responsible Business Conduct Directions 2025, para 29): a charge not in the statement needs
+	# the borrower's explicit consent, and a prepayment charge not in it cannot be levied at all
+	stated = frappe.db.get_value(
+		"Key Fact Statement Charge",
+		{"parent": kfs, "parenttype": "Key Fact Statement", "charge": charge},
+		["charge_event", "charge_based_on", "amount", "ceiling_amount"],
+		as_dict=True,
+	)
+	if stated:
+		# A contingent percentage, such as foreclosure on the outstanding, has no fixed limit to check
+		if (
+			stated.charge_event == "Contingent"
+			and stated.charge_based_on == "Percentage"
+			and not flt(stated.ceiling_amount)
+		):
+			return
+		limit = max(flt(stated.amount), flt(stated.ceiling_amount))
+		if flt(amount, 2) <= flt(limit, 2):
+			return
+		problem = _("{0} of {1} is more than the {2} stated in Key Fact Statement {3}.").format(
+			frappe.bold(charge), format_money(amount), format_money(limit), frappe.bold(kfs)
+		)
+	else:
+		problem = _("{0} is not in Key Fact Statement {1}.").format(frappe.bold(charge), frappe.bold(kfs))
+
+	if prepayment:
+		frappe.throw(
+			problem + " " + _("A prepayment charge the statement does not state cannot be charged."),
+			title=_("Charge Not in the Key Fact Statement"),
+		)
+	if loan and has_charge_consent(loan, charge, amount, on_date):
+		return
+	frappe.throw(
+		problem + " " + _("Record the borrower's consent in a Loan Charge Consent before charging it."),
+		title=_("Charge Not in the Key Fact Statement"),
+	)
+
+
+def has_charge_consent(loan, charge, amount, on_date=None):
+	return bool(
+		frappe.db.exists(
+			"Loan Charge Consent",
+			{
+				"loan": loan,
+				"charge": charge,
+				"docstatus": 1,
+				"maximum_amount": (">=", flt(amount, 2)),
+				"consented_on": ("<=", getdate(on_date or nowdate())),
+			},
+		)
+	)
+
+
+def validate_disbursement_charges(disbursement):
+	kfs = get_loan_kfs(disbursement.against_loan)
+	if not kfs:
+		return
+	for row in disbursement.get("loan_disbursement_charges"):
+		validate_charge_in_kfs(
+			kfs, row.charge, row.amount, loan=disbursement.against_loan, on_date=disbursement.disbursement_date
+		)
+
+
+def validate_prepayment_charges(repayment):
+	if not repayment.get("prepayment_charges"):
+		return
+	kfs = get_loan_kfs(repayment.against_loan)
+	if not kfs:
+		return
+	for row in repayment.prepayment_charges:
+		validate_charge_in_kfs(kfs, row.charge, row.amount, prepayment=True)
+
+
+def validate_charge_demand(demand):
+	if demand.demand_type != "Charges" or cint(demand.get("is_imported")):
+		return
+	kfs = get_loan_kfs(demand.loan)
+	if not kfs:
+		return
+
+	# An invoiced charge's demand includes its tax; the statement states charges before tax
+	amount = flt(demand.demand_amount)
+	prepayment = False
+	if demand.sales_invoice:
+		prepayment = bool(frappe.db.get_value("Sales Invoice", demand.sales_invoice, "loan_repayment"))
+		amount = sum(
+			flt(row.base_net_amount)
+			for row in frappe.get_all(
+				"Sales Invoice Item",
+				filters={"parent": demand.sales_invoice, "item_code": demand.demand_subtype},
+				fields=["base_net_amount"],
+			)
+		)
+	validate_charge_in_kfs(
+		kfs, demand.demand_subtype, amount, loan=demand.loan, on_date=demand.demand_date, prepayment=prepayment
+	)
+
+
+def format_money(value):
+	return frappe.format_value(value, {"fieldtype": "Currency"})

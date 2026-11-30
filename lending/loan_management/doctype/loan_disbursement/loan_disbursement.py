@@ -115,6 +115,12 @@ class LoanDisbursement(LoanController):
 		self.validate_repayment_start_date()
 		self.calculate_total_emi_charges()
 		self.assign_tranche_number()
+		if self.get("loan_disbursement_charges"):
+			from lending.loan_management.doctype.key_fact_statement.key_fact_statement import (
+				validate_disbursement_charges,
+			)
+
+			validate_disbursement_charges(self)
 
 	def on_update(self):
 		if self.is_term_loan:

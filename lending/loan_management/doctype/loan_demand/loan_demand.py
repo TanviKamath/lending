@@ -65,6 +65,14 @@ class LoanDemand(LoanController):
 
 		self.posting_date = getdate()
 
+		# When the charge is raised, not as payments are applied to it later
+		if self.demand_type == "Charges" and getattr(self, "_action", None) in ("save", "submit"):
+			from lending.loan_management.doctype.key_fact_statement.key_fact_statement import (
+				validate_charge_demand,
+			)
+
+			validate_charge_demand(self)
+
 		if self.get("loan_partner"):
 			if self.demand_type == "EMI" and self.demand_subtype == "Principal":
 				partner_share_field = "principal_amount"
