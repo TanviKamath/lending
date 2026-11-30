@@ -18,6 +18,8 @@
   "bpi_treatment",
   "emi_rounding_method",
   "requires_kfs",
+  "bureau_account_type",
+  "bureau_collateral_type",
   "column_break_2",
   "company",
   "cyclic_day_of_the_month",
@@ -578,6 +580,20 @@
    "label": "Requires Key Fact Statement"
   },
   {
+   "description": "How the credit bureaus classify this product's loans (Uniform Credit Reporting Format, Appendix D)",
+   "fieldname": "bureau_account_type",
+   "fieldtype": "Select",
+   "label": "Bureau Account Type",
+   "options": "\n00 - Other\n01 - Auto Loan (Personal)\n02 - Housing Loan\n03 - Property Loan\n04 - Loan Against Shares/Securities\n05 - Personal Loan\n06 - Consumer Loan\n07 - Gold Loan\n08 - Education Loan\n09 - Loan to Professional\n11 - Leasing\n13 - Two-Wheeler Loan\n15 - Loan Against Bank Deposits\n17 - Commercial Vehicle Loan\n32 - Used Car Loan\n33 - Construction Equipment Loan\n34 - Tractor Loan\n39 - Mudra Loans - Shishu/Kishor/Tarun\n40 - Microfinance - Business Loan\n41 - Microfinance - Personal Loan\n42 - Microfinance - Housing Loan\n43 - Microfinance - Others\n50 - Business Loan - Secured\n51 - Business Loan - General\n52 - Business Loan - Priority Sector - Small Business\n53 - Business Loan - Priority Sector - Agriculture\n54 - Business Loan - Priority Sector - Others\n59 - Business Loan Against Bank Deposits\n61 - Business Loan - Unsecured\n69 - Short Term Personal Loan\n70 - Priority Sector - Gold Loan"
+  },
+  {
+   "description": "The collateral type the bureaus are told for this product's secured loans",
+   "fieldname": "bureau_collateral_type",
+   "fieldtype": "Select",
+   "label": "Bureau Collateral Type",
+   "options": "\n01 - Property\n02 - Gold\n03 - Shares\n04 - Saving Account and Fixed Deposit\n05 - Multiple Securities\n06 - Others"
+  },
+  {
    "default": "1",
    "depends_on": "is_term_loan",
    "description": "If unticked, a request to skip an installment is approved as soon as it is saved.",
@@ -588,7 +604,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-01 10:00:00.000000",
+ "modified": "2026-12-01 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Loan Management",
  "name": "Loan Product",

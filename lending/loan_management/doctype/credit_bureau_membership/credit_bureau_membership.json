@@ -1,0 +1,102 @@
+{
+ "actions": [],
+ "autoname": "format:{company}-{credit_bureau}",
+ "creation": "2026-12-01 16:00:00.000000",
+ "description": "The company's membership of a credit information company (CIC). RBI requires an NBFC to report to all four. Each enabled membership gets a Credit Information Submission on every reporting date.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "credit_bureau",
+  "enabled",
+  "column_break_1",
+  "member_id",
+  "member_short_name"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "credit_bureau",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Credit Bureau",
+   "options": "TransUnion CIBIL\nExperian\nEquifax\nCRIF High Mark",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The member ID the bureau assigned, as it goes in the file header",
+   "fieldname": "member_id",
+   "fieldtype": "Data",
+   "label": "Member ID",
+   "reqd": 1
+  },
+  {
+   "description": "The member short name the bureau assigned (up to 16 characters)",
+   "fieldname": "member_short_name",
+   "fieldtype": "Data",
+   "label": "Member Short Name",
+   "length": 16,
+   "reqd": 1
+  }
+ ],
+ "links": [
+  {
+   "link_doctype": "Credit Information Submission",
+   "link_fieldname": "credit_bureau_membership"
+  }
+ ],
+ "modified": "2026-12-01 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Loan Management",
+ "name": "Credit Bureau Membership",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Loan Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

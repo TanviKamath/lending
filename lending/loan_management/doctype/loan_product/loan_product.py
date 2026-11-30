@@ -33,6 +33,8 @@ class LoanProduct(Document):
 		bpi_recovery_method: DF.Literal["", "Upfront Deduction", "Amortized Over Tenure", "Add to First EMI", "Add to Last EMI"]
 		bpi_treatment: DF.Literal["On top of first EMI", "Adjust within the EMI amount"]
 		broken_period_interest_recovery_account: DF.Link | None
+		bureau_account_type: DF.Literal["", "00 - Other", "01 - Auto Loan (Personal)", "02 - Housing Loan", "03 - Property Loan", "04 - Loan Against Shares/Securities", "05 - Personal Loan", "06 - Consumer Loan", "07 - Gold Loan", "08 - Education Loan", "09 - Loan to Professional", "11 - Leasing", "13 - Two-Wheeler Loan", "15 - Loan Against Bank Deposits", "17 - Commercial Vehicle Loan", "32 - Used Car Loan", "33 - Construction Equipment Loan", "34 - Tractor Loan", "39 - Mudra Loans - Shishu/Kishor/Tarun", "40 - Microfinance - Business Loan", "41 - Microfinance - Personal Loan", "42 - Microfinance - Housing Loan", "43 - Microfinance - Others", "50 - Business Loan - Secured", "51 - Business Loan - General", "52 - Business Loan - Priority Sector - Small Business", "53 - Business Loan - Priority Sector - Agriculture", "54 - Business Loan - Priority Sector - Others", "59 - Business Loan Against Bank Deposits", "61 - Business Loan - Unsecured", "69 - Short Term Personal Loan", "70 - Priority Sector - Gold Loan"]
+		bureau_collateral_type: DF.Literal["", "01 - Property", "02 - Gold", "03 - Shares", "04 - Saving Account and Fixed Deposit", "05 - Multiple Securities", "06 - Others"]
 		collection_offset_sequence_for_settlement_collection: DF.Link | None
 		collection_offset_sequence_for_standard_asset: DF.Link | None
 		collection_offset_sequence_for_sub_standard_asset: DF.Link | None

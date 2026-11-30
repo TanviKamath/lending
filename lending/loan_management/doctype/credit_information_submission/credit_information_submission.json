@@ -1,0 +1,182 @@
+{
+ "actions": [],
+ "autoname": "CIS-.YYYY.-.#####",
+ "creation": "2026-12-01 16:00:00.000000",
+ "description": "The credit information sent to one credit bureau for one reporting date (RBI: the 9th, 16th and 23rd, incremental; the last day of the month, full). Submit it once the file is uploaded; borrowers reported with overdue are then alerted.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "credit_bureau_membership",
+  "company",
+  "credit_bureau",
+  "column_break_1",
+  "reference_date",
+  "submission_type",
+  "due_by",
+  "status",
+  "accounts_section",
+  "accounts",
+  "summary_section",
+  "total_accounts",
+  "overdue_accounts",
+  "column_break_2",
+  "closed_accounts",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "credit_bureau_membership",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Credit Bureau Membership",
+   "options": "Credit Bureau Membership",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "credit_bureau_membership.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "credit_bureau_membership.credit_bureau",
+   "fieldname": "credit_bureau",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Credit Bureau",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The day the data is as of: the 9th, 16th, 23rd or the last day of a month",
+   "fieldname": "reference_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Reference Date",
+   "reqd": 1
+  },
+  {
+   "description": "Full on the last day of a month, Incremental on the 9th, 16th and 23rd",
+   "fieldname": "submission_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Submission Type",
+   "options": "Full\nIncremental",
+   "read_only": 1
+  },
+  {
+   "description": "RBI: a full file by the 5th of the next month, an incremental one within 4 days",
+   "fieldname": "due_by",
+   "fieldtype": "Date",
+   "label": "Due By",
+   "read_only": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nSubmitted\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "accounts_section",
+   "fieldtype": "Section Break",
+   "label": "Accounts"
+  },
+  {
+   "fieldname": "accounts",
+   "fieldtype": "Table",
+   "label": "Accounts",
+   "options": "Credit Information Account"
+  },
+  {
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "total_accounts",
+   "fieldtype": "Int",
+   "label": "Accounts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "overdue_accounts",
+   "fieldtype": "Int",
+   "label": "Overdue Accounts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "closed_accounts",
+   "fieldtype": "Int",
+   "label": "Closed Accounts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Credit Information Submission",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-01 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Loan Management",
+ "name": "Credit Information Submission",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Loan Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "reference_date",
+ "sort_order": "DESC",
+ "states": []
+}

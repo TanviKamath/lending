@@ -1,0 +1,23 @@
+// Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and contributors
+// For license information, please see license.txt
+
+frappe.ui.form.on("Credit Information Submission", {
+	setup(frm) {
+		frm.set_query("credit_bureau_membership", () => ({ filters: { enabled: 1 } }));
+	},
+
+	refresh(frm) {
+		if (frm.doc.docstatus === 0 && !frm.is_new()) {
+			frm.add_custom_button(__("Get Accounts"), () =>
+				frm
+					.call({ doc: frm.doc, method: "get_accounts" })
+					.then(() =>
+						frappe.show_alert(
+							{ message: __("Collecting the accounts in the background. Reload in a while."), indicator: "blue" },
+							7
+						)
+					)
+			);
+		}
+	},
+});

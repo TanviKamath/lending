@@ -1,0 +1,296 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 16:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "loan",
+  "reason",
+  "record_format",
+  "alert_sent",
+  "borrower_section",
+  "borrower_name",
+  "date_of_birth",
+  "gender",
+  "pan",
+  "ckyc_number",
+  "column_break_1",
+  "mobile_no",
+  "email_id",
+  "address_line",
+  "city",
+  "state",
+  "pincode",
+  "account_section",
+  "account_type",
+  "ownership_indicator",
+  "date_opened",
+  "date_of_last_payment",
+  "last_payment_amount",
+  "date_closed",
+  "sanctioned_amount",
+  "current_balance",
+  "amount_overdue",
+  "days_past_due",
+  "column_break_2",
+  "asset_classification",
+  "credit_facility_status",
+  "written_off_amount",
+  "settlement_amount",
+  "rate_of_interest",
+  "repayment_tenure",
+  "emi_amount",
+  "payment_frequency",
+  "collateral_value",
+  "collateral_type"
+ ],
+ "fields": [
+  {
+   "fieldname": "loan",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Loan",
+   "options": "Loan",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "description": "Why the account is in this submission",
+   "fieldname": "reason",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Reason",
+   "options": "Active\nNew\nOverdue\nChanged\nClosed",
+   "read_only": 1
+  },
+  {
+   "description": "Consumer for an individual borrower, Commercial for a firm or company",
+   "fieldname": "record_format",
+   "fieldtype": "Select",
+   "label": "Format",
+   "options": "Consumer\nCommercial",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "The borrower was told the overdue was reported (RBI)",
+   "fieldname": "alert_sent",
+   "fieldtype": "Check",
+   "label": "Alert Sent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "borrower_section",
+   "fieldtype": "Section Break",
+   "label": "Borrower"
+  },
+  {
+   "fieldname": "borrower_name",
+   "fieldtype": "Data",
+   "label": "Name"
+  },
+  {
+   "fieldname": "date_of_birth",
+   "fieldtype": "Date",
+   "label": "Date of Birth"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Data",
+   "label": "Gender"
+  },
+  {
+   "fieldname": "pan",
+   "fieldtype": "Data",
+   "label": "PAN"
+  },
+  {
+   "fieldname": "ckyc_number",
+   "fieldtype": "Data",
+   "label": "CKYC Number"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "label": "Mobile"
+  },
+  {
+   "fieldname": "email_id",
+   "fieldtype": "Data",
+   "label": "Email"
+  },
+  {
+   "fieldname": "address_line",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Data",
+   "label": "State"
+  },
+  {
+   "fieldname": "pincode",
+   "fieldtype": "Data",
+   "label": "PIN Code"
+  },
+  {
+   "fieldname": "account_section",
+   "fieldtype": "Section Break",
+   "label": "Account"
+  },
+  {
+   "fieldname": "account_type",
+   "fieldtype": "Data",
+   "label": "Account Type Code",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "ownership_indicator",
+   "fieldtype": "Data",
+   "label": "Ownership Indicator",
+   "read_only": 1
+  },
+  {
+   "fieldname": "date_opened",
+   "fieldtype": "Date",
+   "label": "Date Opened",
+   "read_only": 1
+  },
+  {
+   "fieldname": "date_of_last_payment",
+   "fieldtype": "Date",
+   "label": "Date of Last Payment",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_payment_amount",
+   "fieldtype": "Currency",
+   "label": "Last Payment Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "date_closed",
+   "fieldtype": "Date",
+   "label": "Date Closed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sanctioned_amount",
+   "fieldtype": "Currency",
+   "label": "Sanctioned Amount",
+   "read_only": 1
+  },
+  {
+   "description": "Principal outstanding plus overdue interest, as on the reference date",
+   "fieldname": "current_balance",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Current Balance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount_overdue",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount Overdue",
+   "read_only": 1
+  },
+  {
+   "fieldname": "days_past_due",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Days Past Due",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "01 Standard, 02 Substandard, 03 Doubtful, 04 Loss, 05 Special Mention Account",
+   "fieldname": "asset_classification",
+   "fieldtype": "Data",
+   "label": "Asset Classification Code",
+   "read_only": 1
+  },
+  {
+   "description": "00 Restructured, 02 Written-off, 03 Settled; empty when none applies",
+   "fieldname": "credit_facility_status",
+   "fieldtype": "Data",
+   "label": "Credit Facility Status Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "written_off_amount",
+   "fieldtype": "Currency",
+   "label": "Written-off Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "settlement_amount",
+   "fieldtype": "Currency",
+   "label": "Settlement Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rate_of_interest",
+   "fieldtype": "Percent",
+   "label": "Rate of Interest",
+   "read_only": 1
+  },
+  {
+   "fieldname": "repayment_tenure",
+   "fieldtype": "Int",
+   "label": "Repayment Tenure",
+   "read_only": 1
+  },
+  {
+   "fieldname": "emi_amount",
+   "fieldtype": "Currency",
+   "label": "EMI Amount",
+   "read_only": 1
+  },
+  {
+   "description": "01 Weekly, 02 Fortnightly, 03 Monthly, 04 Quarterly, 05 Bullet, 06 Daily",
+   "fieldname": "payment_frequency",
+   "fieldtype": "Data",
+   "label": "Payment Frequency Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "collateral_value",
+   "fieldtype": "Currency",
+   "label": "Collateral Value",
+   "read_only": 1
+  },
+  {
+   "fieldname": "collateral_type",
+   "fieldtype": "Data",
+   "label": "Collateral Type Code",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-01 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Loan Management",
+ "name": "Credit Information Account",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
