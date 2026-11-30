@@ -103,6 +103,15 @@ class KeyFactStatement(Document):
 		self.valid_until = add_working_days(self.posting_date, get_kfs_validity_days(), self.company)
 
 	def before_submit(self):
+		# RBI requires Part 2 to name the grievance officer and how to reach them
+		if not self.grievance_officer_name or not (self.grievance_officer_email or self.grievance_officer_phone):
+			frappe.throw(
+				_(
+					"Set the grievance officer's name and email or phone in Lending Settings before issuing a Key Fact Statement"
+				),
+				title=_("Grievance Officer Missing"),
+			)
+
 		# Locked, so two statements issued at the same moment cannot both pass the check below
 		frappe.db.get_value("Loan Application", self.loan_application, "name", for_update=True)
 		issued = frappe.db.get_value(

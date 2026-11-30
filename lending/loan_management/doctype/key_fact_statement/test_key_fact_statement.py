@@ -165,6 +165,22 @@ class TestKeyFactStatement(LendingTestSuite):
 		with self.assertRaisesRegex(frappe.ValidationError, "was valid until"):
 			acknowledge(kfs.name, nowdate(), "Signed in Person")
 
+	def test_statement_needs_a_grievance_officer_to_issue(self):
+		frappe.db.set_single_value(
+			"Lending Settings",
+			{"grievance_officer_name": None, "grievance_officer_email": None, "grievance_officer_phone": None},
+		)
+		kfs = frappe.get_doc("Key Fact Statement", make_key_fact_statement(self.make_application()))
+		with self.assertRaisesRegex(frappe.ValidationError, "grievance officer"):
+			kfs.submit()
+
+		frappe.db.set_single_value(
+			"Lending Settings", {"grievance_officer_name": "Asha Rao", "grievance_officer_phone": "1800 200 3000"}
+		)
+		kfs.reload()
+		kfs.submit()
+		self.assertEqual(kfs.status, "Issued")
+
 	def test_a_rounded_up_emi_that_ends_early_still_matches_the_loan(self):
 		# ₹1,000 over 360 months: ₹12.64 rounded up to ₹13 repays the loan well before month 360
 		self.product.emi_rounding_method = "Round Up"
