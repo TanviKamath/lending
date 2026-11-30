@@ -60,6 +60,16 @@ frappe.ui.form.on('Loan Application', {
 				}, __('Create'))
 			}
 
+			if (frm.doc.is_term_loan) {
+				frm.add_custom_button(__('Key Fact Statement'), function () {
+					frappe.call({
+						method: "lending.loan_management.doctype.key_fact_statement.key_fact_statement.make_key_fact_statement",
+						args: { loan_application: frm.doc.name },
+						freeze: true,
+					}).then((r) => frappe.set_route("Form", "Key Fact Statement", r.message));
+				}, __('Create'))
+			}
+
 			frappe.db.get_value("Loan", { "loan_application": frm.doc.name }, "name", (r) => {
 				if (Object.keys(r).length === 0) {
 					frm.add_custom_button(__('Loan'), function () {

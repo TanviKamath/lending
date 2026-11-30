@@ -159,6 +159,13 @@ class Loan(LoanController):
 		self.set_default_charge_account()
 		self.set_available_limit_amount()
 		self.validate_repayment_terms()
+		# A loan migrated in was sanctioned elsewhere, before its terms were stated here
+		if self.docstatus == 0 and not self.get("is_imported"):
+			from lending.loan_management.doctype.key_fact_statement.key_fact_statement import (
+				validate_loan_kfs,
+			)
+
+			validate_loan_kfs(self)
 
 		if not self.is_term_loan or (self.is_term_loan and not self.is_new()):
 			self.calculate_totals()

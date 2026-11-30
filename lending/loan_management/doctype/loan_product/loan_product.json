@@ -17,6 +17,7 @@
   "bpi_recovery_method",
   "bpi_treatment",
   "emi_rounding_method",
+  "requires_kfs",
   "column_break_2",
   "company",
   "cyclic_day_of_the_month",
@@ -569,6 +570,14 @@
    "options": "Round to Nearest\nRound Up\nNo Rounding"
   },
   {
+   "default": "0",
+   "depends_on": "is_term_loan",
+   "description": "RBI requires a Key Fact Statement for every retail and MSME term loan. When ticked, a loan can only be created from a Loan Application whose Key Fact Statement the borrower has acknowledged, on the same terms.",
+   "fieldname": "requires_kfs",
+   "fieldtype": "Check",
+   "label": "Requires Key Fact Statement"
+  },
+  {
    "default": "1",
    "depends_on": "is_term_loan",
    "description": "If unticked, a request to skip an installment is approved as soon as it is saved.",
@@ -579,7 +588,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-27 10:00:00.000000",
+ "modified": "2026-12-01 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Loan Management",
  "name": "Loan Product",

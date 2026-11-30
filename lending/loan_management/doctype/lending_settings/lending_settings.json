@@ -9,7 +9,17 @@
   "auto_create_customer",
   "column_break_hwkk",
   "borrower_portal_section",
-  "portal_logo"
+  "portal_logo",
+  "kfs_section",
+  "kfs_validity_days",
+  "kfs_engages_recovery_agents",
+  "kfs_recovery_policy_url",
+  "kfs_may_transfer_loans",
+  "column_break_kfs",
+  "grievance_officer_name",
+  "grievance_officer_email",
+  "grievance_officer_phone",
+  "grievance_escalation"
  ],
  "fields": [
   {
@@ -37,13 +47,74 @@
    "fieldname": "portal_logo",
    "fieldtype": "Attach Image",
    "label": "Portal Logo"
+  },
+  {
+   "description": "Part 2 of every Key Fact Statement, which RBI requires for retail and MSME loans",
+   "fieldname": "kfs_section",
+   "fieldtype": "Section Break",
+   "label": "Key Fact Statement"
+  },
+  {
+   "default": "3",
+   "description": "Working days a Key Fact Statement stays open for the borrower to accept. Never fewer than 3 (RBI).",
+   "fieldname": "kfs_validity_days",
+   "fieldtype": "Int",
+   "label": "KFS Validity (Working Days)"
+  },
+  {
+   "default": "0",
+   "fieldname": "kfs_engages_recovery_agents",
+   "fieldtype": "Check",
+   "label": "Engages Recovery Agents"
+  },
+  {
+   "depends_on": "kfs_engages_recovery_agents",
+   "description": "Where the borrower can read the recovery agent policy",
+   "fieldname": "kfs_recovery_policy_url",
+   "fieldtype": "Data",
+   "label": "Recovery Policy URL",
+   "options": "URL"
+  },
+  {
+   "default": "1",
+   "description": "Whether the loan may be transferred or securitised",
+   "fieldname": "kfs_may_transfer_loans",
+   "fieldtype": "Check",
+   "label": "Loans May Be Transferred"
+  },
+  {
+   "fieldname": "column_break_kfs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "grievance_officer_name",
+   "fieldtype": "Data",
+   "label": "Grievance Redressal Officer"
+  },
+  {
+   "fieldname": "grievance_officer_email",
+   "fieldtype": "Data",
+   "label": "Grievance Officer Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "grievance_officer_phone",
+   "fieldtype": "Data",
+   "label": "Grievance Officer Phone",
+   "options": "Phone"
+  },
+  {
+   "description": "What the borrower can do if the complaint is not resolved, for example the nodal officer and the RBI Ombudsman",
+   "fieldname": "grievance_escalation",
+   "fieldtype": "Small Text",
+   "label": "Escalation"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-02-18 16:26:49.539993",
+ "modified": "2026-12-01 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Loan Management",
  "name": "Lending Settings",

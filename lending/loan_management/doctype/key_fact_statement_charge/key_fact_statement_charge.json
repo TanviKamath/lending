@@ -1,0 +1,110 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "charge",
+  "description",
+  "charge_event",
+  "payable_to",
+  "is_statutory",
+  "column_break_1",
+  "charge_based_on",
+  "percentage",
+  "amount",
+  "ceiling_amount",
+  "in_apr"
+ ],
+ "fields": [
+  {
+   "fieldname": "charge",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Charge",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Description",
+   "read_only": 1
+  },
+  {
+   "fieldname": "charge_event",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Charged",
+   "options": "Upfront\nRecurring\nContingent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "payable_to",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Payable To",
+   "options": "Lender\nThird Party",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_statutory",
+   "fieldtype": "Check",
+   "label": "Statutory",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "charge_based_on",
+   "fieldtype": "Select",
+   "label": "Charge Based On",
+   "options": "Percentage\nFixed Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "percentage",
+   "fieldtype": "Percent",
+   "label": "Percentage",
+   "read_only": 1
+  },
+  {
+   "description": "Upfront: taken at disbursal. Recurring: with each instalment. Empty for a contingent charge.",
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ceiling_amount",
+   "fieldtype": "Currency",
+   "label": "Ceiling Amount",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "in_apr",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "In APR",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Loan Management",
+ "name": "Key Fact Statement Charge",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

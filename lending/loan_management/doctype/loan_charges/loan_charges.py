@@ -15,12 +15,17 @@ class LoanCharges(Document):
 		from frappe.types import DF
 
 		amount: DF.Currency
+		ceiling_amount: DF.Currency
 		charge_based_on: DF.Literal["Percentage", "Fixed Amount"]
+		charge_event: DF.Literal["Upfront", "Recurring", "Contingent"]
 		charge_type: DF.Link | None
 		income_account: DF.Link | None
+		is_statutory: DF.Check
+		kfs_description: DF.Data | None
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
+		payable_to: DF.Literal["Lender", "Third Party"]
 		percentage: DF.Percent
 		receivable_account: DF.Link | None
 		suspense_account: DF.Link | None
