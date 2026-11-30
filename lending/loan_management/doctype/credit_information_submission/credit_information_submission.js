@@ -4,6 +4,9 @@
 frappe.ui.form.on("Credit Information Submission", {
 	setup(frm) {
 		frm.set_query("credit_bureau_membership", () => ({ filters: { enabled: 1 } }));
+		// The rows are a snapshot built by Get Accounts; a correction goes on the borrower or loan
+		frm.set_df_property("accounts", "cannot_add_rows", true);
+		frm.set_df_property("accounts", "cannot_delete_rows", true);
 	},
 
 	refresh(frm) {
