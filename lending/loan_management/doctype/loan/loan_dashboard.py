@@ -49,7 +49,12 @@ def get_data():
 					"Loan NPA Log",
 					"Loan Freeze Log",
 					"Loan Limit Change Log",
+					"Loan SMA Movement",
 				],
+			},
+			{
+				"label": "Disclosure",
+				"items": ["Loan Charge Consent"],
 			},
 			{
 				"label": "Accounting",

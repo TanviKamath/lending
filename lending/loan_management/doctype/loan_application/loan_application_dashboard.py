@@ -6,5 +6,9 @@ def get_data():
 				"label": "Loan & Security",
 				"items": ["Loan", "Loan Security Assignment"],
 			},
+			{
+				"label": "Disclosure",
+				"items": ["Key Fact Statement"],
+			},
 		],
 	}
