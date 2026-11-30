@@ -62,6 +62,8 @@
   "days_past_due",
   "classification_code",
   "classification_name",
+  "sma_category",
+  "sma_since",
   "column_break_zpe2",
   "loan_restructure_count",
   "watch_period_end_date",
@@ -511,6 +513,24 @@
    "read_only": 1
   },
   {
+   "description": "RBI Special Mention Account category from days past due: SMA-0 up to 30, SMA-1 up to 60, SMA-2 up to 90. Empty when nothing is overdue or the loan is NPA.",
+   "fieldname": "sma_category",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "SMA Category",
+   "no_copy": 1,
+   "options": "\nSMA-0\nSMA-1\nSMA-2",
+   "read_only": 1
+  },
+  {
+   "depends_on": "sma_category",
+   "fieldname": "sma_since",
+   "fieldtype": "Date",
+   "label": "SMA Since",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "loan_classification_details_section",
    "fieldtype": "Section Break",
    "label": "Loan Classification Details"
@@ -774,7 +794,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-27 10:00:00.000000",
+ "modified": "2026-11-30 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "Loan Management",
  "name": "Loan",

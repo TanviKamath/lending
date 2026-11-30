@@ -6,6 +6,10 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, getdate
 
+from lending.loan_management.doctype.loan_sma_movement.loan_sma_movement import (
+	close_sma_of_ended_loans,
+)
+
 
 class ProcessLoanClassification(Document):
 	# begin: auto-generated types
@@ -60,6 +64,7 @@ class ProcessLoanClassification(Document):
 				self.force_update_dpd_in_loan,
 			)
 		else:
+			close_sma_of_ended_loans(self.posting_date)
 			BATCH_SIZE = 5000
 			batch_list = list(get_batches(open_loans, BATCH_SIZE))
 			for batch in batch_list:

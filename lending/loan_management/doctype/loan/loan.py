@@ -38,6 +38,7 @@ from lending.loan_management.doctype.loan_limit_change_log.loan_limit_change_log
 from lending.loan_management.doctype.loan_security_release.loan_security_release import (
 	get_pledged_security_qty,
 )
+from lending.loan_management.doctype.loan_sma_movement.loan_sma_movement import update_sma_category
 from lending.loan_management.utils import (
 	get_loan_cost_center,
 	loan_accounting_enabled,
@@ -123,6 +124,8 @@ class Loan(LoanController):
 		repayment_schedule_type: DF.Data | None
 		repayment_start_date: DF.Date | None
 		settlement_date: DF.Date | None
+		sma_category: DF.Literal["", "SMA-0", "SMA-1", "SMA-2"]
+		sma_since: DF.Date | None
 		status: DF.Literal["", "Draft", "Sanctioned", "Partially Disbursed", "Disbursed", "Active", "Loan Closure Requested", "Closed", "Written Off", "Settled"]
 		tenure_post_restructure: DF.Int
 		total_amount_paid: DF.Currency
@@ -1823,6 +1826,7 @@ def update_loan_and_customer_status(
 		},
 		update_modified=False,
 	)
+	update_sma_category(loan, posting_date)
 
 
 def get_all_active_loans_for_the_customer(applicant, applicant_type):
@@ -1888,6 +1892,8 @@ def update_npa_check(
 
 		frappe.db.set_value("Loan", loan.name, update_value)
 		create_loan_npa_log(loan.name, posting_date, is_npa, event, manual_npa=manual_npa)
+		# NPA spreads to, and lifts from, all the borrower's loans, not only the one being classified
+		update_sma_category(loan.name, posting_date)
 
 
 def create_loan_npa_log(loan, posting_date, is_npa, event, manual_npa=None):

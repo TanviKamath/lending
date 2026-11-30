@@ -198,6 +198,8 @@ def get_data(filters):
 		loan_disbursement_query = loan_disbursement_query.where(Loan.applicant == filters["applicant"])
 	if filters.get("loan"):
 		loan_disbursement_query = loan_disbursement_query.where(Loan.name == filters["loan"])
+	if filters.get("loans"):
+		loan_disbursement_query = loan_disbursement_query.where(Loan.name.isin(filters["loans"]))
 	if filters.get("loan_disbursement"):
 		loan_disbursement_query = loan_disbursement_query.where(
 			LoanDisbursement.name == filters["loan_disbursement"]

@@ -333,6 +333,17 @@
    "collapsible": 1,
    "indent": 0,
    "keep_closed": 0,
+   "label": "SMA and NPA Accounts",
+   "link_to": "SMA and NPA Accounts",
+   "link_type": "Report",
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "indent": 0,
+   "keep_closed": 0,
    "label": "Past Cashflow Report",
    "link_to": "Past Cashflow Report",
    "link_type": "Report",
